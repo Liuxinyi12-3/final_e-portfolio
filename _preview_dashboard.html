@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preview — Dashboard style redesign</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI','Nunito',system-ui,sans-serif;
+    background:#e8e6e2;min-height:100vh;padding:24px;color:#1a1a1a;}
+  /* mock app window */
+  .app{max-width:1280px;margin:0 auto;background:#f6f1ea;border-radius:28px;
+    padding:18px;display:grid;grid-template-columns:84px 1fr 340px;gap:18px;
+    min-height:88vh;box-shadow:0 20px 60px rgba(0,0,0,.12);}
+  /* left sidebar */
+  .side{background:#fff;border-radius:22px;display:flex;flex-direction:column;
+    align-items:center;gap:14px;padding:18px 0;}
+  .side .icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+    font-size:19px;color:#333;background:transparent;}
+  .side .icon.active{background:#111;color:#fff;border-radius:50%;box-shadow:0 6px 14px rgba(0,0,0,.25);}
+  .side .dot{position:relative;}
+  .side .dot::after{content:'';position:absolute;top:8px;right:8px;width:8px;height:8px;
+    background:#ff7a6b;border-radius:50%;border:2px solid #fff;}
+  .side .spacer{flex:1;}
+  .side .me{width:44px;height:44px;border-radius:50%;overflow:hidden;background:#ddd;}
+  .side .me img{width:100%;height:100%;object-fit:cover;}
+  /* main */
+  .main{padding:14px 10px;}
+  .main h1{font-size:52px;font-weight:800;letter-spacing:-1.5px;line-height:1.08;
+    margin-bottom:26px;}
+  .pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px;}
+  .pill{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;
+    background:#fff;font-size:14px;font-weight:600;color:#555;border:1px solid #eee6dd;}
+  .pill.active{background:#111;color:#fff;border-color:#111;}
+  .pill .pi{width:22px;height:22px;display:grid;place-items:center;font-size:13px;}
+  .sec-title{font-size:14px;font-weight:700;color:#8a8378;margin-bottom:14px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .card{border-radius:22px;padding:20px;min-height:180px;display:flex;flex-direction:column;
+    justify-content:space-between;}
+  .card.pink{background:#fcd9e0;}
+  .card.peach{background:#fde8ce;}
+  .card.lav{background:#dcd6f7;}
+  .card.mint{background:#cdeedb;}
+  .card .top{display:flex;justify-content:space-between;align-items:center;}
+  .chip{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#444;}
+  .chip .box{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.7);
+    display:grid;place-items:center;font-size:16px;}
+  .rate{background:rgba(255,255,255,.85);border-radius:999px;padding:4px 10px;
+    font-size:12px;font-weight:700;}
+  .card h3{font-size:20px;font-weight:700;line-height:1.35;margin:18px 0 6px;}
+  .card .sub{font-size:13px;color:#666;}
+  .card .foot{display:flex;justify-content:space-between;align-items:flex-end;}
+  .avatars{display:flex;}
+  .avatars span{width:26px;height:26px;border-radius:50%;background:#fff;
+    display:grid;place-items:center;font-size:13px;border:2px solid rgba(255,255,255,.8);
+    margin-left:-8px;}
+  .avatars span:first-child{margin-left:0;}
+  /* right panel */
+  .right{display:flex;flex-direction:column;gap:18px;}
+  .panel{background:#fff;border-radius:22px;padding:20px;}
+  .prof-head{display:flex;justify-content:space-between;font-size:18px;}
+  .prof-id{display:flex;flex-direction:column;align-items:center;margin:14px 0 18px;}
+  .prof-id .ava{width:72px;height:72px;border-radius:50%;overflow:hidden;
+    background:#fcd9e0;display:grid;place-items:center;font-size:34px;}
+  .prof-id .ava img{width:100%;height:100%;object-fit:cover;}
+  .prof-id h2{font-size:19px;font-weight:700;margin-top:10px;}
+  .stats{display:flex;justify-content:space-between;align-items:center;
+    background:#faf6f0;border-radius:16px;padding:12px 14px;margin-bottom:16px;}
+  .stats .l{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;}
+  .stats .l .b{width:32px;height:32px;border-radius:50%;background:#fff;
+    display:grid;place-items:center;}
+  .stats .r{display:flex;align-items:center;}
+  .stats .r span{width:24px;height:24px;border-radius:50%;background:#fcd9e0;margin-left:-6px;
+    display:grid;place-items:center;font-size:12px;border:2px solid #fff;}
+  .act-head{display:flex;justify-content:space-between;font-size:13px;color:#888;margin-bottom:6px;}
+  .act-head b{color:#333;font-size:13px;}
+  .act-big{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .act-big .n{font-size:26px;font-weight:800;}
+  .act-big .tag{background:#fde8ce;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;}
+  .chart{display:flex;align-items:flex-end;gap:8px;height:90px;}
+  .bar{flex:1;border-radius:6px 6px 0 0;display:flex;flex-direction:column;justify-content:flex-end;
+    overflow:hidden;height:100%;}
+  .bar i{display:block;}
+  .bar.dec{background:#111;}
+  .bar small{display:block;text-align:center;font-size:9px;color:#999;margin-top:6px;}
+  .my-title{font-size:14px;font-weight:700;margin:6px 0 12px;}
+  .my-row{border-radius:16px;padding:14px;margin-bottom:10px;}
+  .my-row.pink{background:#fcd9e0;}
+  .my-row.peach{background:#fde8ce;}
+  .my-row .top{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:#555;margin-bottom:14px;}
+  .my-row h4{font-size:15px;font-weight:700;line-height:1.4;}
+  .my-row .foot{display:flex;justify-content:space-between;font-size:11px;color:#777;margin-top:10px;}
+</style>
+</head>
+<body>
+  <div class="app">
+    <!-- left icon rail -->
+    <aside class="side">
+      <div class="icon">📌</div>
+      <div class="icon dot">🛒</div>
+      <div class="icon active">🏠</div>
+      <div class="icon">📅</div>
+      <div class="icon">📖</div>
+      <div class="icon">🔳</div>
+      <div class="spacer"></div>
+      <div class="icon">⚙️</div>
+      <div class="me"><img src="img/profile.jpeg" alt="me"></div>
+    </aside>
+
+    <!-- main column -->
+    <main class="main">
+      <h1>Hi there, I'm<br>Xinyi Liu</h1>
+
+      <div class="pills">
+        <div class="pill active"><span class="pi">▦</span>All</div>
+        <div class="pill"><span class="pi">📄</span>Resume</div>
+        <div class="pill"><span class="pi">▶</span>Projects</div>
+        <div class="pill"><span class="pi">💼</span>Reflective report</div>
+        <div class="pill"><span class="pi">💬</span>Contact</div>
+      </div>
+
+      <div class="sec-title">Most popular</div>
+      <div class="grid">
+        <div class="card pink">
+          <div class="top">
+            <div class="chip"><span class="box">📋</span>To-Do App</div>
+            <div class="rate">★ 4.8</div>
+          </div>
+          <div>
+            <h3>My To-Do List</h3>
+            <div class="sub">Pick a date, jot down tasks, check things off.</div>
+          </div>
+          <div class="foot"><div class="sub">🗓️ Smart dates · fun icons</div>
+            <div class="avatars"><span>☕</span><span>🌿</span></div></div>
+        </div>
+        <div class="card peach">
+          <div class="top">
+            <div class="chip"><span class="box">🌤️</span>Weather</div>
+            <div class="rate">★ 4.9</div>
+          </div>
+          <div>
+            <h3>Weather Now</h3>
+            <div class="sub">Live conditions, local time &amp; 3-day outlook.</div>
+          </div>
+          <div class="foot"><div class="sub">🏙️ Any city · °C/°F</div>
+            <div class="avatars"><span>🌦️</span><span>☀️</span></div></div>
+        </div>
+        <div class="card lav">
+          <div class="top">
+            <div class="chip"><span class="box">🦊</span>English Quiz</div>
+            <div class="rate">★ 4.9</div>
+          </div>
+          <div>
+            <h3>Let's Learn English!</h3>
+            <div class="sub">A cute word quiz for little learners aged 3–6.</div>
+          </div>
+          <div class="foot"><div class="sub">🍎 apple · 🐶 dog · 👁️ eye</div>
+            <div class="avatars"><span>🧒</span><span>📚</span></div></div>
+        </div>
+        <div class="card mint">
+          <div class="top">
+            <div class="chip"><span class="box">🔭</span>Physics</div>
+            <div class="rate">★ 5.0</div>
+          </div>
+          <div>
+            <h3>Mechanics Phenomena Visualized</h3>
+            <div class="sub">A gravity sandbox — launch planets, watch them orbit.</div>
+          </div>
+          <div class="foot"><div class="sub">🌌 Galaxy · 🔀 Binary</div>
+            <div class="avatars"><span>🪐</span><span>✨</span></div></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- right column -->
+    <aside class="right">
+      <div class="panel">
+        <div class="prof-head"><span>🔔</span><span>⚙️</span></div>
+        <div class="prof-id">
+          <div class="ava"><img src="img/profile.jpeg" alt="Xinyi"></div>
+          <h2>Xinyi Liu</h2>
+        </div>
+        <div class="stats">
+          <div class="l"><span class="b">🧑‍💻</span> 4 Little Projects</div>
+          <div class="r"><span>☕</span><span>🌿</span><span>📚</span></div>
+        </div>
+        <div class="act-head"><b>Activity</b><span>Year ▾</span></div>
+        <div class="act-big"><span class="n">3.5h</span><span class="tag">🔥 Great result!</span></div>
+        <div class="chart">
+          <div class="bar" style="height:40%;"><i style="background:#fcd9e0"></i><small>Jun</small></div>
+          <div class="bar" style="height:65%;"><i style="background:#fde8ce"></i><small>Jul</small></div>
+          <div class="bar" style="height:45%;"><i style="background:#cdeedb"></i><small>Aug</small></div>
+          <div class="bar" style="height:80%;"><i style="background:#dcd6f7"></i><small>Sep</small></div>
+          <div class="bar" style="height:50%;"><i style="background:#fcd9e0"></i><small>Oct</small></div>
+          <div class="bar dec" style="height:95%;"><small>Dec</small></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="my-title">My projects</div>
+        <div class="my-row pink">
+          <div class="top"><span>📋 To-Do App</span><span>★ 4.8</span></div>
+          <h4>My To-Do List</h4>
+          <div class="foot"><span>🗓️ Smart dates · fun icons</span><span>▶ open →</span></div>
+        </div>
+        <div class="my-row peach">
+          <div class="top"><span>🌤️ Weather</span><span>★ 4.9</span></div>
+          <h4>Weather Now</h4>
+          <div class="foot"><span>Live conditions · 3-day outlook</span><span>▶ open →</span></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>
